@@ -1,0 +1,30 @@
+package org.app.spotifake_java.entity;
+
+import jakarta.persistence.*;
+import lombok.*;
+
+import java.util.UUID;
+
+@Entity
+@Table(name = "person")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class Person {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private UUID id;
+
+     @Column(name = "username")
+        private String username;
+
+     @Column(name = "password")
+        private String password;
+
+     @Enumerated
+        @Column(name = "role")
+            private Role role;
+}

@@ -1,13 +1,13 @@
-package org.example.spotifake_java;
+package org.app.spotifake_java;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
-public class SpotifakeJavaApplication {
+public class SpotifakeApplication {
 
     public static void main(String[] args) {
-        SpringApplication.run(SpotifakeJavaApplication.class, args);
+        SpringApplication.run(SpotifakeApplication.class, args);
     }
 
 }
