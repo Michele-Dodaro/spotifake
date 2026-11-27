@@ -8,7 +8,7 @@ import { Album } from '../models/album.model';
 })
 export class AlbumService {
   private http = inject(HttpClient);
-  private apiUrl = 'http://localhost:8080/api/albums';
+  private apiUrl = '/api/albums';
 
   getAllAlbums(): Observable<Album[]> {
     return this.http.get<Album[]>(this.apiUrl);

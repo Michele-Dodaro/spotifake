@@ -1,0 +1,29 @@
+<div class="home">
+  <h1>Home</h1>
+
+  @if (errorMessage()) {
+    <p class="error" role="alert">Errore: {{ errorMessage() }}</p>
+  }
+
+  <section>
+    <h2>Artisti con più album pubblicati</h2>
+    <ul>
+      @for (artist of topArtists(); track artist.username) {
+        <li>{{ artist.username }} — {{ artist.albumCount }} album</li>
+      } @empty {
+        <li>Nessun album pubblicato</li>
+      }
+    </ul>
+  </section>
+
+  <section>
+    <h2>Album in evidenza</h2>
+    <ul>
+      @for (album of randomAlbums(); track album.id) {
+        <li>{{ album.name }} @if (album.person?.username) { — di {{ album.person?.username }}}</li>
+      } @empty {
+        <li>Nessun album disponibile</li>
+      }
+    </ul>
+  </section>
+</div>
