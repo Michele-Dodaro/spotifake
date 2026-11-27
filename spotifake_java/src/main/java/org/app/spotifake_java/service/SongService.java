@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.UUID;
 
 @Service
 public class SongService {
@@ -37,4 +38,7 @@ public class SongService {
     }
 
 
+    public Song findById(UUID id) {
+        return (Song) songRepository.findById(id);
+    }
 }

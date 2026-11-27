@@ -2,7 +2,6 @@ package org.app.spotifake_java.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-
 import java.time.Duration;
 import java.util.UUID;
 

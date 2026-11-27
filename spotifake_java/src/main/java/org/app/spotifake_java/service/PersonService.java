@@ -29,6 +29,16 @@ public class PersonService {
     public Person newPerson(Person person) {
         return personRepository.save(person);
     }
+
+    @Transactional(readOnly = true)
+    public Person login(String username, String password) {
+        Person person = personRepository.findByUsername(username);
+        if (person != null && person.getPassword() != null && person.getPassword().equals(password)) {
+            return person;
+        }
+        return null;
+    }
+
     @Transactional
     public void deletePerson(Person person) {
         personRepository.delete(person);
