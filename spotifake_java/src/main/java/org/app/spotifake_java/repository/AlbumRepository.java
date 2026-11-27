@@ -11,7 +11,7 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 
 @Repository
-public interface AlbumRepository extends JpaRepository<Album, String> {
+public interface AlbumRepository extends JpaRepository<Album, Long> {
 
     Album findByName(String name);
     List<Album> findByPerson(Person person);

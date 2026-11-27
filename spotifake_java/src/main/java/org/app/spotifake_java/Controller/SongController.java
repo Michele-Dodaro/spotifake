@@ -17,6 +17,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.Duration;
+import java.util.Optional;
 import java.util.UUID;
 
 @RestController
@@ -32,7 +33,7 @@ public class SongController {
     }
 
     @GetMapping("/{id}/stream")
-    public ResponseEntity<Resource> streamAudio(@PathVariable UUID id) {
+    public ResponseEntity<Resource> streamAudio(@PathVariable Long id) {
         Song song = songService.findById(id);
         if (song == null || song.getSongUrl() == null) {
             return ResponseEntity.notFound().build();
@@ -63,7 +64,7 @@ public class SongController {
         return ResponseEntity.ok(songService.newSong(song));
     }
     @DeleteMapping("/{id}/stream")
-    public ResponseEntity<Void> deleteSong(@PathVariable UUID id) throws IOException {
+    public ResponseEntity<Void> deleteSong(@PathVariable Long id) throws IOException {
         Song song = songService.findById(id);
         if (song == null) {
             return ResponseEntity.notFound().build();

@@ -5,12 +5,11 @@ import org.app.spotifake_java.entity.Song;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
-import java.lang.ScopedValue;
 import java.util.List;
-import java.util.UUID;
+import java.util.Optional;
 
 @Repository
-public interface SongRepository extends JpaRepository<Song, String> {
+public interface SongRepository extends JpaRepository<Song, Long> {
 
     Song findByName(String name);
 
@@ -18,5 +17,5 @@ public interface SongRepository extends JpaRepository<Song, String> {
 
     List<Song> findByGenre(Genre genre);
 
-    Object findById(UUID id);
+    Optional<Song> findById(Long id);
 }

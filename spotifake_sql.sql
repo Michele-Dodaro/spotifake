@@ -2,7 +2,7 @@ CREATE TYPE role AS ENUM('ADMIN', 'USER');
 
 CREATE TABLE person (
     id SERIAL PRIMARY KEY,
-    username TEXT NOT NULL,
+    username TEXT NOT NULL UNIQUE,
     password TEXT NOT NULL,
     role role NOT NULL DEFAULT 'USER'
 );

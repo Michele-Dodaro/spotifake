@@ -1,0 +1,25 @@
+<form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+  @if (errorMessage) {
+    <p role="alert">{{ errorMessage }}</p>
+  }
+
+  <div>
+    <label for="username">Username</label>
+    <input id="username" type="text" formControlName="username" />
+    @if (loginForm.controls.username.touched && loginForm.controls.username.invalid) {
+      <span>Username obbligatorio</span>
+    }
+  </div>
+
+  <div>
+    <label for="password">Password</label>
+    <input id="password" type="password" formControlName="password" />
+    @if (loginForm.controls.password.touched && loginForm.controls.password.invalid) {
+      <span>Password obbligatoria</span>
+    }
+  </div>
+
+  <button type="submit" [disabled]="loading">
+    {{ loading ? 'Accesso in corso...' : 'Accedi' }}
+  </button>
+</form>
