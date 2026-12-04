@@ -9,7 +9,7 @@
     <h2>Artisti con più album pubblicati</h2>
     <ul>
       @for (artist of topArtists(); track artist.username) {
-        <li>{{ artist.username }} — {{ artist.albumCount }} album</li>
+        <li><span class="art-label">{{ artist.username }}</span></li>
       } @empty {
         <li>Nessun album pubblicato</li>
       }
@@ -20,7 +20,7 @@
     <h2>Album in evidenza</h2>
     <ul>
       @for (album of randomAlbums(); track album.id) {
-        <li>{{ album.name }} @if (album.person?.username) { — di {{ album.person?.username }}}</li>
+        <li><span class="art-label"><strong>{{ album.name }}</strong>@if (album.person?.username) {<br>{{ album.person?.username }}}</span></li>
       } @empty {
         <li>Nessun album disponibile</li>
       }
