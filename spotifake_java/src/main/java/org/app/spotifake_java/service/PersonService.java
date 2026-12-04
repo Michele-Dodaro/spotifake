@@ -1,18 +1,31 @@
 package org.app.spotifake_java.service;
 
 import org.app.spotifake_java.entity.Person;
+import org.app.spotifake_java.entity.Role;
+import org.app.spotifake_java.entity.Song;
 import org.app.spotifake_java.repository.PersonRepository;
+import org.app.spotifake_java.repository.SongRepository;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalTime;
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
 public class PersonService {
-    private final PersonRepository personRepository;
+    public static final String DEFAULT_PFP = "default.png";
 
-    public PersonService(PersonRepository personRepository) {
+    private final PersonRepository personRepository;
+    private final SongRepository songRepository;
+    private final PasswordEncoder passwordEncoder;
+
+    public PersonService(PersonRepository personRepository, SongRepository songRepository,
+                         PasswordEncoder passwordEncoder) {
         this.personRepository = personRepository;
+        this.songRepository = songRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Transactional(readOnly = true)
@@ -26,21 +39,87 @@ public class PersonService {
     }
 
     @Transactional
-    public Person newPerson(Person person) {
+    public Person register(Person person, String pfpUrl) {
+        person.setId(null);
+        person.setPassword(passwordEncoder.encode(person.getPassword()));
+        person.setRole(Role.USER);
+        person.setTime(LocalTime.now().withNano(0));
+        person.setPfpUrl(pfpUrl != null ? pfpUrl : DEFAULT_PFP);
         return personRepository.save(person);
     }
 
     @Transactional(readOnly = true)
     public Person login(String username, String password) {
         Person person = personRepository.findByUsername(username);
-        if (person != null && person.getPassword() != null && person.getPassword().equals(password)) {
+        if (person != null && passwordEncoder.matches(password, person.getPassword())) {
             return person;
         }
         return null;
     }
 
     @Transactional
-    public void deletePerson(Person person) {
+    public boolean changePassword(String username, String oldPassword, String newPassword) {
+        Person person = personRepository.findByUsername(username);
+        if (person == null || !passwordEncoder.matches(oldPassword, person.getPassword())) {
+            return false;
+        }
+        person.setPassword(passwordEncoder.encode(newPassword));
+        return true;
+    }
+
+    @Transactional
+    public Person becomeArtist(String username) {
+        Person person = personRepository.findByUsername(username);
+        if (person != null && person.getRole() == Role.USER) {
+            person.setRole(Role.ARTIST);
+        }
+        return person;
+    }
+
+    @Transactional
+    public Person makeAdmin(String targetUsername) {
+        Person person = personRepository.findByUsername(targetUsername);
+        if (person != null) {
+            person.setRole(Role.ADMIN);
+        }
+        return person;
+    }
+
+    @Transactional
+    public boolean like(String username, Long songId) {
+        Person person = personRepository.findByUsername(username);
+        Song song = songRepository.findById(songId).orElse(null);
+        if (person == null || song == null) {
+            return false;
+        }
+        person.getLikedSongs().add(song);
+        return true;
+    }
+
+    @Transactional
+    public boolean unlike(String username, Long songId) {
+        Person person = personRepository.findByUsername(username);
+        if (person == null) {
+            return false;
+        }
+        person.getLikedSongs().removeIf(s -> s.getId().equals(songId));
+        return true;
+    }
+
+    @Transactional(readOnly = true)
+    public List<Song> likedSongs(String username) {
+        Person person = personRepository.findByUsername(username);
+        return person == null ? null : new ArrayList<>(person.getLikedSongs());
+    }
+
+    @Transactional
+    public boolean deleteAccount(String username, String password) {
+        Person person = personRepository.findByUsername(username);
+        if (person == null || !passwordEncoder.matches(password, person.getPassword())) {
+            return false;
+        }
         personRepository.delete(person);
+        personRepository.flush();
+        return true;
     }
 }

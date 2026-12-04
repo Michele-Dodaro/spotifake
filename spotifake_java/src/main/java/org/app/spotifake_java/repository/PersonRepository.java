@@ -11,9 +11,12 @@ import java.util.List;
 public interface PersonRepository extends JpaRepository<Person, Long> {
     Person findByUsername(String username);
 
+    boolean existsByUsername(String username);
+
     @Query("SELECT p FROM Person p " +
             "LEFT JOIN Album a ON a.person = p " +
             "GROUP BY p " +
             "ORDER BY COUNT(a) DESC")
     List<Person> findAllByAlbums();
 }
+

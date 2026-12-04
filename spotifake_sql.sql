@@ -4,6 +4,7 @@ CREATE TABLE person (
     id SERIAL PRIMARY KEY,
     username TEXT NOT NULL UNIQUE,
     password TEXT NOT NULL,
+    pfp_url TEXT NOT NULL,
     time TIME(0) NOT NULL,
     role role NOT NULL DEFAULT 'USER'
 );
@@ -34,14 +35,13 @@ CREATE TABLE song (
 );
 
 CREATE TABLE likes (
-  id_person INT NOT NULL,
-  id_song INT NOT NULL,
-  CONSTRAINT pk_like PRIMARY KEY (id_person, id_song),
-  CONSTRAINT fk_person FOREIGN KEY (id_person) REFERENCES  person(id),
-    CONSTRAINT fk_song FOREIGN KEY (id_song) REFERENCES  song(id)
+    id_person INT NOT NULL,
+    id_song INT NOT NULL,
+    CONSTRAINT pk_like PRIMARY KEY (id_person, id_song),
+    CONSTRAINT fk_person FOREIGN KEY (id_person) REFERENCES person(id),
+    CONSTRAINT fk_song FOREIGN KEY (id_song) REFERENCES song(id)
 );
 
--- MODIFICA: Inserimento dei 15 generi musicali incluso Podcast
 INSERT INTO genre (name) VALUES
 ('Pop'),
 ('Rock'),
@@ -59,67 +59,63 @@ INSERT INTO genre (name) VALUES
 ('Blues'),
 ('Podcast');
 
--- MODIFICA: Inserimento di 3 ADMIN (id 1-3), 10 USER (id 4-13) e 30 ARTIST reali (id 14-43)
-INSERT INTO person (username, password, time, role) VALUES
--- 3 ADMIN (ID: 1 - 3)
-('admin_marco', 'hashed_pass_admin1', '08:30:00', 'ADMIN'),
-('admin_giulia', 'hashed_pass_admin2', '09:15:00', 'ADMIN'),
-('admin_luca', 'hashed_pass_admin3', '10:00:00', 'ADMIN'),
+INSERT INTO person (username, password, pfp_url, time, role) VALUES
+('admin_marco', 'hashed_pass_admin1', 'https://example.com/pfp/admin_marco.jpg', '08:30:00', 'ADMIN'),
+('admin_giulia', 'hashed_pass_admin2', 'https://example.com/pfp/admin_giulia.jpg', '09:15:00', 'ADMIN'),
+('admin_luca', 'hashed_pass_admin3', 'https://example.com/pfp/admin_luca.jpg', '10:00:00', 'ADMIN'),
+('user_alessandro', 'hashed_pass_user1', 'https://example.com/pfp/user_alessandro.jpg', '14:20:00', 'USER'),
+('user_sofia', 'hashed_pass_user2', 'https://example.com/pfp/user_sofia.jpg', '15:45:00', 'USER'),
+('user_matteo', 'hashed_pass_user3', 'https://example.com/pfp/user_matteo.jpg', '16:10:00', 'USER'),
+('user_chiara', 'hashed_pass_user4', 'https://example.com/pfp/user_chiara.jpg', '17:05:00', 'USER'),
+('user_lorenzo', 'hashed_pass_user5', 'https://example.com/pfp/user_lorenzo.jpg', '18:30:00', 'USER'),
+('user_aurora', 'hashed_pass_user6', 'https://example.com/pfp/user_aurora.jpg', '19:12:00', 'USER'),
+('user_davide', 'hashed_pass_user7', 'https://example.com/pfp/user_davide.jpg', '20:00:00', 'USER'),
+('user_alice', 'hashed_pass_user8', 'https://example.com/pfp/user_alice.jpg', '21:15:00', 'USER'),
+('user_simone', 'hashed_pass_user9', 'https://example.com/pfp/user_simone.jpg', '22:40:00', 'USER'),
+('user_elena', 'hashed_pass_user10', 'https://example.com/pfp/user_elena.jpg', '23:55:00', 'USER'),
+('The Weeknd', 'hashed_pass_art1', 'https://example.com/pfp/the_weeknd.jpg', '12:00:00', 'ARTIST'),
+('Daft Punk', 'hashed_pass_art2', 'https://example.com/pfp/daft_punk.jpg', '12:05:00', 'ARTIST'),
+('Kendrick Lamar', 'hashed_pass_art3', 'https://example.com/pfp/kendrick_lamar.jpg', '12:10:00', 'ARTIST'),
+('Pink Floyd', 'hashed_pass_art4', 'https://example.com/pfp/pink_floyd.jpg', '12:15:00', 'ARTIST'),
+('Taylor Swift', 'hashed_pass_art5', 'https://example.com/pfp/taylor_swift.jpg', '12:20:00', 'ARTIST'),
+('Drake', 'hashed_pass_art6', 'https://example.com/pfp/drake.jpg', '12:25:00', 'ARTIST'),
+('Radiohead', 'hashed_pass_art7', 'https://example.com/pfp/radiohead.jpg', '12:30:00', 'ARTIST'),
+('Billie Eilish', 'hashed_pass_art8', 'https://example.com/pfp/billie_eilish.jpg', '12:35:00', 'ARTIST'),
+('Arctic Monkeys', 'hashed_pass_art9', 'https://example.com/pfp/arctic_monkeys.jpg', '12:40:00', 'ARTIST'),
+('Frank Ocean', 'hashed_pass_art10', 'https://example.com/pfp/frank_ocean.jpg', '12:45:00', 'ARTIST'),
+('Tame Impala', 'hashed_pass_art11', 'https://example.com/pfp/tame_impala.jpg', '12:50:00', 'ARTIST'),
+('Queen', 'hashed_pass_art12', 'https://example.com/pfp/queen.jpg', '12:55:00', 'ARTIST'),
+('Nirvana', 'hashed_pass_art13', 'https://example.com/pfp/nirvana.jpg', '13:00:00', 'ARTIST'),
+('David Bowie', 'hashed_pass_art14', 'https://example.com/pfp/david_bowie.jpg', '13:05:00', 'ARTIST'),
+('Kanye West', 'hashed_pass_art15', 'https://example.com/pfp/kanye_west.jpg', '13:10:00', 'ARTIST'),
+('Lana Del Rey', 'hashed_pass_art16', 'https://example.com/pfp/lana_del_rey.jpg', '13:15:00', 'ARTIST'),
+('Gorillaz', 'hashed_pass_art17', 'https://example.com/pfp/gorillaz.jpg', '13:20:00', 'ARTIST'),
+('Dua Lipa', 'hashed_pass_art18', 'https://example.com/pfp/dua_lipa.jpg', '13:25:00', 'ARTIST'),
+('Metallica', 'hashed_pass_art19', 'https://example.com/pfp/metallica.jpg', '13:30:00', 'ARTIST'),
+('Bad Bunny', 'hashed_pass_art20', 'https://example.com/pfp/bad_bunny.jpg', '13:35:00', 'ARTIST'),
+('Rosalia', 'hashed_pass_art21', 'https://example.com/pfp/rosalia.jpg', '13:40:00', 'ARTIST'),
+('Tyler, The Creator', 'hashed_pass_art22', 'https://example.com/pfp/tyler_creator.jpg', '13:45:00', 'ARTIST'),
+('SZA', 'hashed_pass_art23', 'https://example.com/pfp/sza.jpg', '13:50:00', 'ARTIST'),
+('Coldplay', 'hashed_pass_art24', 'https://example.com/pfp/coldplay.jpg', '13:55:00', 'ARTIST'),
+('Muse', 'hashed_pass_art25', 'https://example.com/pfp/muse.jpg', '14:00:00', 'ARTIST'),
+('Depeche Mode', 'hashed_pass_art26', 'https://example.com/pfp/depeche_mode.jpg', '14:05:00', 'ARTIST'),
+('The Beatles', 'hashed_pass_art27', 'https://example.com/pfp/the_beatles.jpg', '14:10:00', 'ARTIST'),
+('Led Zeppelin', 'hashed_pass_art28', 'https://example.com/pfp/led_zeppelin.jpg', '14:15:00', 'ARTIST'),
+('Miles Davis', 'hashed_pass_art29', 'https://example.com/pfp/miles_davis.jpg', '14:20:00', 'ARTIST'),
+('Joe Rogan', 'hashed_pass_art30', 'https://example.com/pfp/joe_rogan.jpg', '14:25:00', 'ARTIST'),
+('Lex Fridman', 'hashed_pass_art31', 'https://example.com/pfp/lex_fridman.jpg', '14:30:00', 'ARTIST'),
+('Alessandro Barbero', 'hashed_pass_art32', 'https://example.com/pfp/alessandro_barbero.jpg', '14:35:00', 'ARTIST');
 
--- 10 USER (ID: 4 - 13)
-('user_alessandro', 'hashed_pass_user1', '14:20:00', 'USER'),
-('user_sofia', 'hashed_pass_user2', '15:45:00', 'USER'),
-('user_matteo', 'hashed_pass_user3', '16:10:00', 'USER'),
-('user_chiara', 'hashed_pass_user4', '17:05:00', 'USER'),
-('user_lorenzo', 'hashed_pass_user5', '18:30:00', 'USER'),
-('user_aurora', 'hashed_pass_user6', '19:12:00', 'USER'),
-('user_davide', 'hashed_pass_user7', '20:00:00', 'USER'),
-('user_alice', 'hashed_pass_user8', '21:15:00', 'USER'),
-('user_simone', 'hashed_pass_user9', '22:40:00', 'USER'),
-('user_elena', 'hashed_pass_user10', '23:55:00', 'USER'),
-
--- 30 ARTIST reali (ID: 14 - 43)
-('The Weeknd', 'hashed_pass_art1', '12:00:00', 'ARTIST'),       -- id 14
-('Daft Punk', 'hashed_pass_art2', '12:05:00', 'ARTIST'),        -- id 15
-('Kendrick Lamar', 'hashed_pass_art3', '12:10:00', 'ARTIST'),   -- id 16
-('Pink Floyd', 'hashed_pass_art4', '12:15:00', 'ARTIST'),       -- id 17
-('Taylor Swift', 'hashed_pass_art5', '12:20:00', 'ARTIST'),
-('Drake', 'hashed_pass_art6', '12:25:00', 'ARTIST'),
-('Radiohead', 'hashed_pass_art7', '12:30:00', 'ARTIST'),
-('Billie Eilish', 'hashed_pass_art8', '12:35:00', 'ARTIST'),
-('Arctic Monkeys', 'hashed_pass_art9', '12:40:00', 'ARTIST'),
-('Frank Ocean', 'hashed_pass_art10', '12:45:00', 'ARTIST'),
-('Tame Impala', 'hashed_pass_art11', '12:50:00', 'ARTIST'),
-('Queen', 'hashed_pass_art12', '12:55:00', 'ARTIST'),
-('Nirvana', 'hashed_pass_art13', '13:00:00', 'ARTIST'),
-('David Bowie', 'hashed_pass_art14', '13:05:00', 'ARTIST'),
-('Kanye West', 'hashed_pass_art15', '13:10:00', 'ARTIST'),
-('Lana Del Rey', 'hashed_pass_art16', '13:15:00', 'ARTIST'),
-('Gorillaz', 'hashed_pass_art17', '13:20:00', 'ARTIST'),
-('Dua Lipa', 'hashed_pass_art18', '13:25:00', 'ARTIST'),
-('Metallica', 'hashed_pass_art19', '13:30:00', 'ARTIST'),
-('Bad Bunny', 'hashed_pass_art20', '13:35:00', 'ARTIST'),
-('Rosalia', 'hashed_pass_art21', '13:40:00', 'ARTIST'),
-('Tyler, The Creator', 'hashed_pass_art22', '13:45:00', 'ARTIST'),
-('SZA', 'hashed_pass_art23', '13:50:00', 'ARTIST'),
-('Coldplay', 'hashed_pass_art24', '13:55:00', 'ARTIST'),
-('Muse', 'hashed_pass_art25', '14:00:00', 'ARTIST'),
-('Depeche Mode', 'hashed_pass_art26', '14:05:00', 'ARTIST'),
-('The Beatles', 'hashed_pass_art27', '14:10:00', 'ARTIST'),
-('Led Zeppelin', 'hashed_pass_art28', '14:15:00', 'ARTIST'),
-('Miles Davis', 'hashed_pass_art29', '14:20:00', 'ARTIST'),
-('Joe Rogan', 'hashed_pass_art30', '14:25:00', 'ARTIST');
-
--- MODIFICA: Inserimento di 4 album reali collegati ai primi 4 artisti (id 14, 15, 16, 17)
 INSERT INTO album (name, image_url, id_person) VALUES
-('After Hours', 'https://example.com/covers/after_hours.jpg', 14),                 -- id 1 (The Weeknd)
-('Random Access Memories', 'https://example.com/covers/ram.jpg', 15),              -- id 2 (Daft Punk)
-('DAMN.', 'https://example.com/covers/damn.jpg', 16),                              -- id 3 (Kendrick Lamar)
-('The Dark Side of the Moon', 'https://example.com/covers/dark_side.jpg', 17);     -- id 4 (Pink Floyd)
+('After Hours', 'https://example.com/covers/after_hours.jpg', 14),
+('Random Access Memories', 'https://example.com/covers/ram.jpg', 15),
+('DAMN.', 'https://example.com/covers/damn.jpg', 16),
+('The Dark Side of the Moon', 'https://example.com/covers/dark_side.jpg', 17),
+('The Joe Rogan Experience', 'https://example.com/covers/jre_podcast.jpg', 43),
+('Lex Fridman Podcast', 'https://example.com/covers/lex_podcast.jpg', 44),
+('Il Podcast di Alessandro Barbero', 'https://example.com/covers/barbero_pod.jpg', 45);
 
--- MODIFICA: Inserimento delle tracce reali dei 4 album con durata reale e genere associato
 INSERT INTO song (name, image_url, song_url, duration, id_album, id_genre) VALUES
--- Album 1: After Hours (The Weeknd) - Genere 1 (Pop) / 4 (R&B)
 ('Alone Again', 'https://example.com/covers/after_hours.jpg', 'https://example.com/audio/alone_again.mp3', '00:04:10', 1, 4),
 ('Too Late', 'https://example.com/covers/after_hours.jpg', 'https://example.com/audio/too_late.mp3', '00:03:59', 1, 4),
 ('Hardest To Love', 'https://example.com/covers/after_hours.jpg', 'https://example.com/audio/hardest_to_love.mp3', '00:03:31', 1, 1),
@@ -134,8 +130,6 @@ INSERT INTO song (name, image_url, song_url, duration, id_album, id_genre) VALUE
 ('Repeat After Me (Interlude)', 'https://example.com/covers/after_hours.jpg', 'https://example.com/audio/repeat_after_me.mp3', '00:03:15', 1, 4),
 ('After Hours', 'https://example.com/covers/after_hours.jpg', 'https://example.com/audio/after_hours.mp3', '00:06:01', 1, 4),
 ('Until I Bleed Out', 'https://example.com/covers/after_hours.jpg', 'https://example.com/audio/until_i_bleed_out.mp3', '00:03:10', 1, 4),
-
--- Album 2: Random Access Memories (Daft Punk) - Genere 5 (Electronic) / 13 (Funk)
 ('Give Life Back to Music', 'https://example.com/covers/ram.jpg', 'https://example.com/audio/give_life_back.mp3', '00:04:34', 2, 13),
 ('The Game of Love', 'https://example.com/covers/ram.jpg', 'https://example.com/audio/game_of_love.mp3', '00:05:22', 2, 5),
 ('Giorgio by Moroder', 'https://example.com/covers/ram.jpg', 'https://example.com/audio/giorgio.mp3', '00:09:04', 2, 5),
@@ -149,8 +143,6 @@ INSERT INTO song (name, image_url, song_url, duration, id_album, id_genre) VALUE
 ('Fragments of Time', 'https://example.com/covers/ram.jpg', 'https://example.com/audio/fragments_of_time.mp3', '00:04:39', 2, 5),
 ('Doin'' It Right', 'https://example.com/covers/ram.jpg', 'https://example.com/audio/doin_it_right.mp3', '00:04:11', 2, 5),
 ('Contact', 'https://example.com/covers/ram.jpg', 'https://example.com/audio/contact.mp3', '00:06:21', 2, 5),
-
--- Album 3: DAMN. (Kendrick Lamar) - Genere 3 (Hip Hop)
 ('BLOOD.', 'https://example.com/covers/damn.jpg', 'https://example.com/audio/blood.mp3', '00:01:58', 3, 3),
 ('DNA.', 'https://example.com/covers/damn.jpg', 'https://example.com/audio/dna.mp3', '00:03:05', 3, 3),
 ('YAH.', 'https://example.com/covers/damn.jpg', 'https://example.com/audio/yah.mp3', '00:02:40', 3, 3),
@@ -165,8 +157,6 @@ INSERT INTO song (name, image_url, song_url, duration, id_album, id_genre) VALUE
 ('FEAR.', 'https://example.com/covers/damn.jpg', 'https://example.com/audio/fear.mp3', '00:07:40', 3, 3),
 ('GOD.', 'https://example.com/covers/damn.jpg', 'https://example.com/audio/god.mp3', '00:04:08', 3, 3),
 ('DUCKWORTH.', 'https://example.com/covers/damn.jpg', 'https://example.com/audio/duckworth.mp3', '00:04:08', 3, 3),
-
--- Album 4: The Dark Side of the Moon (Pink Floyd) - Genere 2 (Rock)
 ('Speak to Me', 'https://example.com/covers/dark_side.jpg', 'https://example.com/audio/speak_to_me.mp3', '00:01:05', 4, 2),
 ('Breathe (In the Air)', 'https://example.com/covers/dark_side.jpg', 'https://example.com/audio/breathe.mp3', '00:02:49', 4, 2),
 ('On the Run', 'https://example.com/covers/dark_side.jpg', 'https://example.com/audio/on_the_run.mp3', '00:03:45', 4, 5),
@@ -176,30 +166,34 @@ INSERT INTO song (name, image_url, song_url, duration, id_album, id_genre) VALUE
 ('Us and Them', 'https://example.com/covers/dark_side.jpg', 'https://example.com/audio/us_and_them.mp3', '00:07:49', 4, 2),
 ('Any Colour You Like', 'https://example.com/covers/dark_side.jpg', 'https://example.com/audio/any_colour.mp3', '00:03:26', 4, 2),
 ('Brain Damage', 'https://example.com/covers/dark_side.jpg', 'https://example.com/audio/brain_damage.mp3', '00:03:46', 4, 2),
-('Eclipse', 'https://example.com/covers/dark_side.jpg', 'https://example.com/audio/eclipse.mp3', '00:02:12', 4, 2);
+('Eclipse', 'https://example.com/covers/dark_side.jpg', 'https://example.com/audio/eclipse.mp3', '00:02:12', 4, 2),
+('#2054 - Elon Musk', 'https://example.com/covers/jre_podcast.jpg', 'https://example.com/audio/jre_2054.mp3', '02:41:15', 5, 15),
+('#1976 - James Fox', 'https://example.com/covers/jre_podcast.jpg', 'https://example.com/audio/jre_1976.mp3', '03:12:40', 5, 15),
+('#2109 - Quentin Tarantino', 'https://example.com/covers/jre_podcast.jpg', 'https://example.com/audio/jre_2109.mp3', '02:55:10', 5, 15),
+('#400 - Elon Musk: War, AI, Aliens, Politics, Physics', 'https://example.com/covers/lex_podcast.jpg', 'https://example.com/audio/lex_400.mp3', '02:16:33', 6, 15),
+('#367 - Sam Altman: OpenAI CEO on GPT-4, ChatGPT, and the Future of AI', 'https://example.com/covers/lex_podcast.jpg', 'https://example.com/audio/lex_367.mp3', '02:23:54', 6, 15),
+('#300 - Joe Rogan: Comedy, Controversy, Aliens, UFOs, Freedom', 'https://example.com/covers/lex_podcast.jpg', 'https://example.com/audio/lex_300.mp3', '02:02:18', 6, 15),
+('La battaglia di Waterloo', 'https://example.com/covers/barbero_pod.jpg', 'https://example.com/audio/barbero_waterloo.mp3', '01:14:20', 7, 15),
+('Federico II di Svevia: Stupor Mundi', 'https://example.com/covers/barbero_pod.jpg', 'https://example.com/audio/barbero_federico2.mp3', '00:58:45', 7, 15),
+('La caduta dell''Impero Romano d''Occidente', 'https://example.com/covers/barbero_pod.jpg', 'https://example.com/audio/barbero_roma.mp3', '01:05:30', 7, 15),
+('Dante Alighieri e la Firenze del Trecento', 'https://example.com/covers/barbero_pod.jpg', 'https://example.com/audio/barbero_dante.mp3', '00:46:12', 7, 15);
 
--- MODIFICA: Inserimento dei likes distribuiti su tutti i 43 utenti (Admin, User e Artist)
 INSERT INTO likes (id_person, id_song) VALUES
--- Likes dagli ADMIN (ID: 1 - 3)
-(1, 9), (1, 22), (1, 47),
+(1, 9), (1, 22), (1, 47), (1, 52), (1, 58),
 (2, 11), (2, 19), (2, 35),
 (3, 29), (3, 45), (3, 51),
-
--- Likes dagli USER (ID: 4 - 13)
-(4, 1), (4, 9), (4, 11), (4, 22),
+(4, 1), (4, 9), (4, 11), (4, 22), (4, 52), (4, 55), (4, 58),
 (5, 3), (5, 10), (5, 19), (5, 37),
-(6, 7), (6, 29), (6, 33), (6, 35),
+(6, 7), (6, 29), (6, 33), (6, 35), (6, 53), (6, 59),
 (7, 15), (7, 17), (7, 20), (7, 22),
-(8, 43), (8, 45), (8, 47), (8, 48),
+(8, 43), (8, 45), (8, 47), (8, 48), (8, 58), (8, 60), (8, 61),
 (9, 9), (9, 13), (9, 34), (9, 41),
 (10, 2), (10, 8), (10, 18), (10, 25),
-(11, 11), (11, 21), (11, 31), (11, 46),
+(11, 11), (11, 21), (11, 31), (11, 46), (11, 54), (11, 56),
 (12, 16), (12, 24), (12, 27), (12, 49),
-(13, 6), (13, 14), (13, 39), (13, 50),
-
--- Likes dagli ARTIST (ID: 14 - 43)
+(13, 6), (13, 14), (13, 39), (13, 50), (13, 55), (13, 58),
 (14, 19), (14, 35),
-(15, 9), (15, 45),
+(15, 9), (15, 45), (15, 55),
 (16, 13), (16, 47),
 (17, 17), (17, 21),
 (18, 9), (18, 11),
@@ -208,7 +202,7 @@ INSERT INTO likes (id_person, id_song) VALUES
 (21, 9), (21, 19),
 (22, 19), (22, 47),
 (23, 13), (23, 34),
-(24, 17), (24, 22),
+(24, 17), (24, 22), (24, 58),
 (25, 45), (25, 51),
 (26, 43), (26, 47),
 (27, 45), (27, 48),
@@ -227,44 +221,6 @@ INSERT INTO likes (id_person, id_song) VALUES
 (40, 43), (40, 51),
 (41, 45), (41, 47),
 (42, 17), (42, 48),
-(43, 29), (43, 47);
-
--- MODIFICA: Aggiunta di podcaster reali nella tabella person (ID 44 - 45)
-INSERT INTO person (username, password, time, role) VALUES
-('Lex Fridman', 'hashed_pass_art31', '14:30:00', 'ARTIST'),              -- id 44
-('Alessandro Barbero', 'hashed_pass_art32', '14:35:00', 'ARTIST');      -- id 45
-
--- MODIFICA: Creazione dei 3 show podcast come album (ID 5 - 7) collegati a Joe Rogan (43), Lex Fridman (44) e Alessandro Barbero (45)
-INSERT INTO album (name, image_url, id_person) VALUES
-('The Joe Rogan Experience', 'https://example.com/covers/jre_podcast.jpg', 43),          -- id 5
-('Lex Fridman Podcast', 'https://example.com/covers/lex_podcast.jpg', 44),               -- id 6
-('Il Podcast di Alessandro Barbero', 'https://example.com/covers/barbero_pod.jpg', 45);  -- id 7
-
--- MODIFICA: Inserimento di 10 episodi podcast lunghi minimo mezz'ora (genere 15 = Podcast)
-INSERT INTO song (name, image_url, song_url, duration, id_album, id_genre) VALUES
--- Show 5: The Joe Rogan Experience
-('#2054 - Elon Musk', 'https://example.com/covers/jre_podcast.jpg', 'https://example.com/audio/jre_2054.mp3', '02:41:15', 5, 15),
-('#1976 - James Fox', 'https://example.com/covers/jre_podcast.jpg', 'https://example.com/audio/jre_1976.mp3', '03:12:40', 5, 15),
-('#2109 - Quentin Tarantino', 'https://example.com/covers/jre_podcast.jpg', 'https://example.com/audio/jre_2109.mp3', '02:55:10', 5, 15),
-
--- Show 6: Lex Fridman Podcast
-('#400 - Elon Musk: War, AI, Aliens, Politics, Physics', 'https://example.com/covers/lex_podcast.jpg', 'https://example.com/audio/lex_400.mp3', '02:16:33', 6, 15),
-('#367 - Sam Altman: OpenAI CEO on GPT-4, ChatGPT, and the Future of AI', 'https://example.com/covers/lex_podcast.jpg', 'https://example.com/audio/lex_367.mp3', '02:23:54', 6, 15),
-('#300 - Joe Rogan: Comedy, Controversy, Aliens, UFOs, Freedom', 'https://example.com/covers/lex_podcast.jpg', 'https://example.com/audio/lex_300.mp3', '02:02:18', 6, 15),
-
--- Show 7: Il Podcast di Alessandro Barbero
-('La battaglia di Waterloo', 'https://example.com/covers/barbero_pod.jpg', 'https://example.com/audio/barbero_waterloo.mp3', '01:14:20', 7, 15),
-('Federico II di Svevia: Stupor Mundi', 'https://example.com/covers/barbero_pod.jpg', 'https://example.com/audio/barbero_federico2.mp3', '00:58:45', 7, 15),
-('La caduta dell''Impero Romano d''Occidente', 'https://example.com/covers/barbero_pod.jpg', 'https://example.com/audio/barbero_roma.mp3', '01:05:30', 7, 15),
-('Dante Alighieri e la Firenze del Trecento', 'https://example.com/covers/barbero_pod.jpg', 'https://example.com/audio/barbero_dante.mp3', '00:46:12', 7, 15);
-
--- MODIFICA: Aggiunta di likes sui nuovi episodi podcast (ID song 52 - 61)
-INSERT INTO likes (id_person, id_song) VALUES
-(1, 52), (1, 58),
-(4, 52), (4, 55), (4, 58),
-(6, 53), (6, 59),
-(8, 58), (8, 60), (8, 61),
-(11, 54), (11, 56),
-(13, 55), (13, 58),
-(15, 55), (24, 58),
-(43, 57), (44, 52), (45, 59);
+(43, 29), (43, 47), (43, 57),
+(44, 52),
+(45, 59);

@@ -20,8 +20,12 @@ public class Album {
     @Column(name = "name")
     private String name;
 
+    @Column(name = "image_url")
+    private String imageUrl;
+
     @ManyToOne
     @JoinColumn(name = "id_person")
     private Person person;
 
 }
+

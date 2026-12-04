@@ -1,7 +1,9 @@
 package org.app.spotifake_java.Controller;
 
 import org.app.spotifake_java.entity.Song;
+import org.app.spotifake_java.service.PersonService;
 import org.app.spotifake_java.service.SongService;
+import org.springframework.security.core.Authentication;
 import org.jaudiotagger.audio.AudioFile;
 import org.jaudiotagger.audio.AudioFileIO;
 import org.springframework.core.io.FileSystemResource;
@@ -26,10 +28,22 @@ import java.util.UUID;
 public class SongController {
 
     private final SongService songService;
+    private final PersonService personService;
     private final Path uploadDir = Paths.get("uploads/songs").toAbsolutePath();
 
-    public SongController(SongService songService) {
+    public SongController(SongService songService, PersonService personService) {
         this.songService = songService;
+        this.personService = personService;
+    }
+
+    @PostMapping("/{id}/like")
+    public ResponseEntity<Void> like(@PathVariable Long id, Authentication auth) {
+        return personService.like(auth.getName(), id) ? ResponseEntity.noContent().build() : ResponseEntity.notFound().build();
+    }
+
+    @DeleteMapping("/{id}/like")
+    public ResponseEntity<Void> unlike(@PathVariable Long id, Authentication auth) {
+        return personService.unlike(auth.getName(), id) ? ResponseEntity.noContent().build() : ResponseEntity.notFound().build();
     }
 
     @GetMapping("/{id}/stream")

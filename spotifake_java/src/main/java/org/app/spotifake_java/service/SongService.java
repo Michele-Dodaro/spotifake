@@ -31,10 +31,14 @@ public class SongService {
     }
     @Transactional
     public Song newSong(Song song) {
+        if (song.getImageUrl() == null || song.getImageUrl().isBlank()) {
+            song.setImageUrl("default.png");
+        }
         return songRepository.save(song);
     }
     @Transactional
     public void deleteSong(Song song) {
+        songRepository.deleteLikesBySongId(song.getId());
         songRepository.delete(song);
     }
 
@@ -43,3 +47,5 @@ public class SongService {
         return songRepository.findById(id).orElse(null);
     }
 }
+
+

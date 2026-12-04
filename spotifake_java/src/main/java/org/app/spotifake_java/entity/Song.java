@@ -21,6 +21,9 @@ public class Song {
     @Column(name = "name")
     private String name;
 
+    @Column(name = "image_url")
+    private String imageUrl;
+
     @Column(name = "song_url")
     private String songUrl;
 
@@ -35,3 +38,4 @@ public class Song {
     @JoinColumn(name = "id_genre")
     private Genre genre;
 }
+
