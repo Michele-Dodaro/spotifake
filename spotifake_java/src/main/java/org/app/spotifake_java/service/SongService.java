@@ -3,19 +3,22 @@ package org.app.spotifake_java.service;
 import org.app.spotifake_java.entity.Genre;
 import org.app.spotifake_java.entity.Song;
 import org.app.spotifake_java.repository.SongRepository;
+import org.app.spotifake_java.repository.AlbumRepository;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
 
 @Service
 public class SongService {
     private SongRepository songRepository;
+    private final AlbumRepository albumRepository;
 
-    public SongService(SongRepository songRepository) {
+    public SongService(SongRepository songRepository, AlbumRepository albumRepository) {
         this.songRepository = songRepository;
+        this.albumRepository = albumRepository;
     }
     @Transactional(readOnly = true)
     public List<Song> findAll() {
@@ -30,14 +33,12 @@ public class SongService {
         return songRepository.findByGenre(genre);
     }
     @Transactional
-    public Song newSong(Song song) {
-        if (song.getImageUrl() == null || song.getImageUrl().isBlank()) {
-            song.setImageUrl("default.png");
-        }
-        return songRepository.save(song);
-    }
-    @Transactional
     public void deleteSong(Song song) {
+        var album = albumRepository.findByIdForUpdate(song.getAlbum().getId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Album non trovato."));
+        if (songRepository.countByAlbum(album) <= 1) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Un album deve contenere almeno un brano.");
+        }
         songRepository.deleteLikesBySongId(song.getId());
         songRepository.delete(song);
     }

@@ -1,12 +1,15 @@
 export enum Role {
-      USER = 'USER',
+  USER = 'USER',
+  ARTIST = 'ARTIST',
   ADMIN = 'ADMIN'
 }
 
 export interface Person {
-  id?: string;
+  id?: number;
   username: string;
   password?: string;
+  pfpUrl?: string;
+  time?: string;
   role: Role;
 }
 

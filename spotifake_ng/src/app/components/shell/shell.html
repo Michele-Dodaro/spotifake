@@ -1,0 +1,66 @@
+<div class="layout">
+  <aside class="sidebar">
+    <a class="brand" routerLink="/home"><div class="logo-crop"><img src="/images/logoVibe.png" alt="Vibe" /></div></a>
+    <nav>
+      <a routerLink="/home" routerLinkActive="active">Home</a>
+      <a routerLink="/playlist" routerLinkActive="active">
+        Playlist
+        @if (likes.liked().length) {
+          <span class="badge">{{ likes.liked().length }}</span>
+        }
+      </a>
+      <a routerLink="/profile" routerLinkActive="active">Profilo</a>
+    </nav>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      @if (auth.user()?.role === Role.ARTIST) {
+        <a class="btn btn-outline" routerLink="/publish">Pubblica album</a>
+      }
+      <a class="user-chip" routerLink="/profile">
+        <img [src]="pfpSrc(auth.user()?.pfpUrl)" alt="" />
+        <span>{{ auth.user()?.username }}</span>
+        <span class="badge">{{ auth.user()?.role }}</span>
+      </a>
+      <button class="btn btn-outline" type="button" (click)="logout()">Esci</button>
+    </header>
+
+    <main class="content">
+      <router-outlet />
+    </main>
+  </div>
+
+  <footer class="player">
+    @if (player.current(); as song) {
+      <div class="player-info">
+        <strong>{{ song.name }}</strong>
+        <span class="muted">{{ song.album?.person?.username }}</span>
+        @if (player.error(); as error) {
+          <span class="field-error" role="alert">{{ error }}</span>
+        }
+      </div>
+      <div class="player-controls">
+        <button class="icon-btn" type="button" (click)="player.previous()" aria-label="Precedente">⏮</button>
+        <button class="icon-btn play" type="button" (click)="player.toggle()" [attr.aria-label]="player.playing() ? 'Pausa' : 'Play'">
+          {{ player.playing() ? '⏸' : '▶' }}
+        </button>
+        <button class="icon-btn" type="button" (click)="player.next()" aria-label="Successivo">⏭</button>
+      </div>
+      <div class="player-seek">
+        <span class="muted">{{ formatSeconds(player.position()) }}</span>
+        <input type="range" min="0" [max]="player.length() || 0" step="1" [value]="player.position()" (input)="onSeek($event)" />
+        <span class="muted">{{ formatSeconds(player.length()) }}</span>
+      </div>
+      <button class="icon-btn" [class.liked]="likes.isLiked(song)" type="button" (click)="likes.toggle(song)" aria-label="Mi piace">
+        {{ likes.isLiked(song) ? '♥' : '♡' }}
+      </button>
+    } @else {
+      @if (player.error(); as error) {
+        <span class="field-error" role="alert">{{ error }}</span>
+      } @else {
+        <span class="muted">Seleziona un brano da riprodurre</span>
+      }
+    }
+  </footer>
+</div>

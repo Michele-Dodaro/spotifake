@@ -36,6 +36,7 @@ public class PersonController {
     public record LoginRequest(String username, String password) {}
     public record DeleteRequest(String password) {}
     public record ChangePasswordRequest(String oldPassword, String newPassword) {}
+    public record ResetPasswordRequest(String username, String newPassword) {}
 
     @GetMapping
     public ResponseEntity<List<Person>> getAllPersons() {
@@ -92,6 +93,66 @@ public class PersonController {
         return ok ? ResponseEntity.noContent().build() : ResponseEntity.status(403).build();
     }
 
+    @PutMapping("/reset-password")
+    public ResponseEntity<Void> resetPassword(@RequestBody ResetPasswordRequest request) {
+        if (request.username() == null || request.newPassword() == null || request.newPassword().isBlank()) {
+            return ResponseEntity.badRequest().build();
+        }
+        return personService.resetPassword(request.username(), request.newPassword())
+                ? ResponseEntity.noContent().build()
+                : ResponseEntity.notFound().build();
+    }
+
+    public record ListeningRequest(long seconds) {}
+
+    @PutMapping(value = "/me/profile", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<Person> updateProfile(Authentication auth,
+                                                @RequestParam(value = "username", required = false) String username,
+                                                @RequestPart(value = "file", required = false) MultipartFile file)
+            throws IOException {
+        String newUsername = username == null ? null : username.trim();
+        if (newUsername != null && (newUsername.isEmpty() || newUsername.length() > 30)) {
+            return ResponseEntity.badRequest().build();
+        }
+        String pfpUrl = null;
+        if (file != null && !file.isEmpty()) {
+            String ext = IMAGE_TYPES.get(file.getContentType());
+            if (ext == null) {
+                return ResponseEntity.badRequest().build();
+            }
+            Files.createDirectories(pfpDir);
+            pfpUrl = UUID.randomUUID() + ext;
+            file.transferTo(pfpDir.resolve(pfpUrl));
+        }
+        Person before = personService.findByUsername(auth.getName());
+        String oldPfp = before == null ? null : before.getPfpUrl();
+        Person updated;
+        try {
+            updated = personService.updateProfile(auth.getName(), newUsername, pfpUrl);
+        } catch (IllegalStateException e) {
+            if (pfpUrl != null) Files.deleteIfExists(pfpDir.resolve(pfpUrl));
+            return ResponseEntity.status(409).build();
+        }
+        if (updated == null) {
+            if (pfpUrl != null) Files.deleteIfExists(pfpDir.resolve(pfpUrl));
+            return ResponseEntity.notFound().build();
+        }
+        if (pfpUrl != null && oldPfp != null && !oldPfp.equals(PersonService.DEFAULT_PFP)
+                && !oldPfp.matches("^https?://.*") && !oldPfp.contains("/") && !oldPfp.contains("\\")) {
+            Files.deleteIfExists(pfpDir.resolve(oldPfp));
+        }
+        return ResponseEntity.ok(updated);
+    }
+
+    @PutMapping("/me/listening")
+    public ResponseEntity<Person> addListening(Authentication auth, @RequestBody ListeningRequest request) {
+        if (request.seconds() <= 0 || request.seconds() > 3600) {
+            return ResponseEntity.badRequest().build();
+        }
+        Person person = personService.addListeningTime(auth.getName(), request.seconds());
+        return person == null ? ResponseEntity.notFound().build() : ResponseEntity.ok(person);
+    }
+
     @PutMapping("/me/artist")
     public ResponseEntity<Person> becomeArtist(Authentication auth) {
         Person person = personService.becomeArtist(auth.getName());
@@ -130,4 +191,5 @@ public class PersonController {
         return ResponseEntity.noContent().build();
     }
 }
+
 

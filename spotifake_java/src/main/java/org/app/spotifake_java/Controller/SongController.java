@@ -3,14 +3,13 @@ package org.app.spotifake_java.Controller;
 import org.app.spotifake_java.entity.Song;
 import org.app.spotifake_java.service.PersonService;
 import org.app.spotifake_java.service.SongService;
+import org.app.spotifake_java.service.PublicationService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
-import org.jaudiotagger.audio.AudioFile;
-import org.jaudiotagger.audio.AudioFileIO;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -18,9 +17,6 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.time.Duration;
-import java.util.Optional;
-import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/songs")
@@ -29,11 +25,24 @@ public class SongController {
 
     private final SongService songService;
     private final PersonService personService;
-    private final Path uploadDir = Paths.get("uploads/songs").toAbsolutePath();
+    private final PublicationService publicationService;
+    private final Path uploadDir;
 
-    public SongController(SongService songService, PersonService personService) {
+    @Autowired
+    public SongController(SongService songService, PersonService personService, PublicationService publicationService) {
+        this(songService, personService, publicationService, Paths.get("uploads", "songs").toAbsolutePath());
+    }
+
+    SongController(SongService songService, PersonService personService, PublicationService publicationService, Path uploadDir) {
         this.songService = songService;
         this.personService = personService;
+        this.publicationService = publicationService;
+        this.uploadDir = uploadDir;
+    }
+
+    @GetMapping
+    public ResponseEntity<java.util.List<Song>> getAllSongs() {
+        return ResponseEntity.ok(songService.findAll());
     }
 
     @PostMapping("/{id}/like")
@@ -49,33 +58,27 @@ public class SongController {
     @GetMapping("/{id}/stream")
     public ResponseEntity<Resource> streamAudio(@PathVariable Long id) {
         Song song = songService.findById(id);
-        if (song == null || song.getSongUrl() == null) {
+        if (song == null || song.getSongUrl() == null || song.getSongUrl().isBlank()
+                || song.getSongUrl().contains("/") || song.getSongUrl().contains("\\")) {
             return ResponseEntity.notFound().build();
         }
 
         Resource resource = new FileSystemResource(uploadDir.resolve(song.getSongUrl()));
+        if (!resource.isFile() || !resource.isReadable()) {
+            return ResponseEntity.notFound().build();
+        }
         return ResponseEntity.ok()
                 .contentType(MediaType.parseMediaType("audio/mpeg"))
                 .body(resource);
     }
 
     @PostMapping(value = "/new", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<Song> createSong(@RequestPart("song") Song song, @RequestPart("file") MultipartFile file) throws Exception {
-        if (file.isEmpty() || file.getOriginalFilename() == null || !file.getOriginalFilename().toLowerCase().endsWith(".mp3")) {
-            return ResponseEntity.badRequest().build();
-        }
-
-        Files.createDirectories(uploadDir);
-        String fileName = UUID.randomUUID() + ".mp3";
-        Path targetPath = uploadDir.resolve(fileName);
-        file.transferTo(targetPath);
-
-        AudioFile audioFile = AudioFileIO.read(targetPath.toFile());
-        int seconds = audioFile.getAudioHeader().getTrackLength();
-        song.setDuration(Duration.ofSeconds(seconds));
-
-        song.setSongUrl(fileName);
-        return ResponseEntity.ok(songService.newSong(song));
+    public ResponseEntity<Song> createSong(@RequestPart("song") Song song, @RequestPart("file") MultipartFile file,
+                                           @RequestPart("image") MultipartFile image, Authentication auth) {
+        Long albumId = song.getAlbum() == null ? null : song.getAlbum().getId();
+        Long genreId = song.getGenre() == null ? null : song.getGenre().getId();
+        return ResponseEntity.ok(publicationService.publishSong(auth.getName(), albumId,
+                new PublicationService.Track(song.getName(), genreId), file, image));
     }
     @DeleteMapping("/{id}/stream")
     public ResponseEntity<Void> deleteSong(@PathVariable Long id) throws IOException {
@@ -84,10 +87,10 @@ public class SongController {
             return ResponseEntity.notFound().build();
         }
 
-        if (song.getSongUrl() != null) {
+        songService.deleteSong(song);
+        if (song.getSongUrl() != null && !song.getSongUrl().contains("/") && !song.getSongUrl().contains("\\")) {
             Files.deleteIfExists(uploadDir.resolve(song.getSongUrl()));
         }
-        songService.deleteSong(song);
         return ResponseEntity.noContent().build();
     }
 }

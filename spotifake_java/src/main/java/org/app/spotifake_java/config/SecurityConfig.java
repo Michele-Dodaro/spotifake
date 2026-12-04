@@ -48,6 +48,10 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/api/persons/me/**").authenticated()
                         .requestMatchers("/api/songs/*/like").authenticated()
+                        .requestMatchers(HttpMethod.POST, "/api/albums/new", "/api/songs/new").hasRole("ARTIST")
+                        .requestMatchers(HttpMethod.POST, "/api/genres/new").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/api/genres/*").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/api/albums/*").hasAnyRole("ARTIST", "ADMIN")
                         .requestMatchers("/api/persons/*/admin").hasRole("ADMIN")
                         .anyRequest().permitAll()
                 );

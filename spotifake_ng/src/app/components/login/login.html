@@ -1,25 +1,56 @@
-<form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
-  @if (errorMessage) {
-    <p role="alert">{{ errorMessage }}</p>
-  }
+<div class="auth-page">
+  <form class="panel auth-card" [formGroup]="form" (ngSubmit)="onSubmit()">
+    <img class="auth-logo" src="/images/logoVibe.png" alt="Vibe" />
+    <h1>{{ mode() === 'register' ? 'Crea il tuo account' : mode() === 'password' ? 'Cambia password' : 'Accedi a Vibe' }}</h1>
 
-  <div>
-    <label for="username">Username</label>
-    <input id="username" type="text" formControlName="username" />
-    @if (loginForm.controls.username.touched && loginForm.controls.username.invalid) {
-      <span>Username obbligatorio</span>
+    @if (errorMessage()) {
+      <p class="alert" role="alert">{{ errorMessage() }}</p>
     }
-  </div>
-
-  <div>
-    <label for="password">Password</label>
-    <input id="password" type="password" formControlName="password" />
-    @if (loginForm.controls.password.touched && loginForm.controls.password.invalid) {
-      <span>Password obbligatoria</span>
+    @if (successMessage()) {
+      <p class="success" role="status">{{ successMessage() }}</p>
     }
-  </div>
 
-  <button type="submit" [disabled]="loading">
-    {{ loading ? 'Accesso in corso...' : 'Accedi' }}
-  </button>
-</form>
+    <label>Username
+      <input class="input" id="username" type="text" formControlName="username" autocomplete="username" />
+      @if (form.controls.username.touched && form.controls.username.invalid) {
+        <span class="field-error">Username obbligatorio</span>
+      }
+    </label>
+
+    @if (mode() !== 'password') {
+      <label>Password
+        <input class="input" id="password" type="password" formControlName="password"
+               [attr.autocomplete]="mode() === 'register' ? 'new-password' : 'current-password'" />
+        @if (form.controls.password.touched && form.controls.password.invalid) {
+          <span class="field-error">Password obbligatoria</span>
+        }
+      </label>
+    }
+
+    @if (mode() === 'password') {
+      <label>Nuova password
+        <input class="input" type="password" formControlName="newPassword" autocomplete="new-password" />
+        @if (form.controls.newPassword.touched && form.controls.newPassword.invalid) {
+          <span class="field-error">Almeno 4 caratteri</span>
+        }
+      </label>
+    }
+
+    @if (mode() === 'register') {
+      <label>Immagine profilo (facoltativa)
+        <input class="input" type="file" accept="image/png,image/jpeg,image/webp,image/gif" (change)="onFileChange($event)" />
+      </label>
+    }
+
+    <button class="btn" type="submit" [disabled]="loading()">
+      {{ loading() ? 'Attendi...' : mode() === 'register' ? 'Registrati' : mode() === 'password' ? 'Aggiorna password' : 'Accedi' }}
+    </button>
+
+    @if (mode() === 'login') {
+      <button class="link" type="button" (click)="setMode('register')">Non hai un account? Registrati</button>
+      <button class="link" type="button" (click)="setMode('password')">Cambia password</button>
+    } @else {
+      <button class="link" type="button" (click)="setMode('login')">Torna all'accesso</button>
+    }
+  </form>
+</div>

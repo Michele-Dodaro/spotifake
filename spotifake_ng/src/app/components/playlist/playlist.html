@@ -1,0 +1,8 @@
+<div class="page-head">
+  <div>
+    <h1>Brani che ti piacciono</h1>
+    <p class="muted">Playlist di {{ auth.user()?.username }} · {{ likes.liked().length }} brani</p>
+  </div>
+</div>
+
+<app-track-list [songs]="likes.liked()" emptyText="Non hai ancora messo mi piace a nessun brano" />

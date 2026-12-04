@@ -28,6 +28,7 @@ public class Song {
     private String songUrl;
 
     @Column(name = "duration", columnDefinition = "interval")
+    @org.hibernate.annotations.JdbcTypeCode(org.hibernate.type.SqlTypes.INTERVAL_SECOND)
     private Duration duration;
 
     @ManyToOne

@@ -2,6 +2,7 @@ package org.app.spotifake_java.repository;
 
 import org.app.spotifake_java.entity.Genre;
 import org.app.spotifake_java.entity.Song;
+import org.app.spotifake_java.entity.Album;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -21,6 +22,9 @@ public interface SongRepository extends JpaRepository<Song, Long> {
     List<Song> findByGenre(Genre genre);
 
     Optional<Song> findById(Long id);
+    long countByAlbum(Album album);
+    long countByGenre(Genre genre);
+    List<Song> findByAlbum(Album album);
 
     @Modifying
     @Query(value = "DELETE FROM likes WHERE id_song = :id", nativeQuery = true)

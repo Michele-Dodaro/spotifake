@@ -1,29 +1,88 @@
-<div class="home">
+<div class="page-head">
   <h1>Home</h1>
-
-  @if (errorMessage()) {
-    <p class="error" role="alert">Errore: {{ errorMessage() }}</p>
+  <input class="input search" type="search" placeholder="Cerca brano, album o artista" (input)="onSearch($event)" />
+  <div class="genre-list" role="group" aria-label="Generi">
+    @for (genre of genres(); track genre.id) {
+      <button type="button" class="chip" [class.active]="selectedGenre() === genre.id" [attr.aria-pressed]="selectedGenre() === genre.id" (click)="selectGenre(genre.id)">{{ genre.name }}</button>
+    }
+  </div>
+  @if (isAdmin()) {
+    <div class="genre-list" role="group" aria-label="Gestione generi">
+      <button type="button" class="chip" [class.active]="adminMode() === 'add'" (click)="toggleAdmin('add')">+ Aggiungi genere</button>
+      <button type="button" class="chip" [class.active]="adminMode() === 'remove'" (click)="toggleAdmin('remove')">− Rimuovi genere</button>
+    </div>
+    @if (adminMode() === 'add') {
+      <form class="genre-list" (submit)="$event.preventDefault(); addGenre(newGenre)">
+        <input #newGenre class="input search" type="text" placeholder="Nome del nuovo genere" />
+        <button type="submit" class="btn">Aggiungi</button>
+      </form>
+    }
+    @if (adminMode() === 'remove') {
+      <form class="genre-list" (submit)="$event.preventDefault(); removeGenreByName(delGenre)">
+        <input #delGenre class="input search" type="text" list="genre-options" placeholder="Seleziona o cerca il genere da eliminare" />
+        <datalist id="genre-options">
+          @for (genre of genres(); track genre.id) {
+            <option [value]="genre.name"></option>
+          }
+        </datalist>
+        <button type="submit" class="btn btn-danger">Elimina</button>
+      </form>
+    }
+    @if (adminError()) {
+      <p class="alert" role="alert">{{ adminError() }}</p>
+    }
   }
-
-  <section>
-    <h2>Artisti con più album pubblicati</h2>
-    <ul>
-      @for (artist of topArtists(); track artist.username) {
-        <li><span class="art-label">{{ artist.username }}</span></li>
-      } @empty {
-        <li>Nessun album pubblicato</li>
-      }
-    </ul>
-  </section>
-
-  <section>
-    <h2>Album in evidenza</h2>
-    <ul>
-      @for (album of randomAlbums(); track album.id) {
-        <li><span class="art-label"><strong>{{ album.name }}</strong>@if (album.person?.username) {<br>{{ album.person?.username }}}</span></li>
-      } @empty {
-        <li>Nessun album disponibile</li>
-      }
-    </ul>
-  </section>
 </div>
+
+@if (errorMessage()) {
+  <p class="alert" role="alert">{{ errorMessage() }}</p>
+}
+
+@if (artists().length) {
+  <section>
+    <div class="row-head">
+      <h2>Artisti</h2>
+      <div class="row-nav">
+        <button type="button" class="chip" aria-label="Indietro" (click)="scroll(artistTrack, -1)">‹</button>
+        <button type="button" class="chip" aria-label="Avanti" (click)="scroll(artistTrack, 1)">›</button>
+      </div>
+    </div>
+    <div class="carousel" #artistTrack>
+      @for (artist of artists(); track artist.id) {
+        <article class="card card-link artist-card">
+          <img class="artist-pfp" [src]="pfpSrc(artist.pfpUrl)" [alt]="artist.username" />
+          <a class="card-main" [routerLink]="['/artist', artist.id]"><strong>{{ artist.username }}</strong></a>
+        </article>
+      }
+    </div>
+  </section>
+}
+
+@for (row of genreRows(); track row.genre.id) {
+  <section>
+    <div class="row-head">
+      <h2>{{ row.genre.name }}</h2>
+      <div class="row-nav">
+        <button type="button" class="chip" aria-label="Indietro" (click)="scroll(track, -1)">‹</button>
+        <button type="button" class="chip" aria-label="Avanti" (click)="scroll(track, 1)">›</button>
+      </div>
+    </div>
+    <div class="carousel" #track>
+      @for (album of row.albums; track album.id) {
+        <article class="card card-link">
+          <img class="cover" [src]="coverSrc(album.imageUrl, album.name)" [alt]="'Copertina di ' + album.name" />
+          <a class="card-main" [routerLink]="['/album', album.id]"><strong>{{ album.name }}</strong></a>
+          <span class="muted">{{ album.person?.username }}</span>
+        </article>
+      }
+    </div>
+  </section>
+} @empty {
+  <p class="muted">Nessun album disponibile</p>
+}
+
+<section>
+  <h2>Brani</h2>
+  <app-track-list [songs]="filteredSongs()" [showIndex]="false" />
+</section>
+

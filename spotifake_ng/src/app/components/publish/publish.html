@@ -1,0 +1,43 @@
+<div class="page-head"><h1>Pubblica un album</h1></div>
+
+<section class="panel">
+  <p>Inserisci la copertina e almeno un brano. Ogni brano richiede un MP3, un'immagine e un genere.</p>
+  <form class="form" (ngSubmit)="publish()">
+    @if (error()) { <p class="alert" role="alert">{{ error() }}</p> }
+    <label>Titolo dell'album
+      <input class="input" type="text" name="albumName" [(ngModel)]="name" required />
+    </label>
+    <label>Copertina dell'album (PNG, JPEG o GIF)
+      <input class="input" type="file" accept="image/png,image/jpeg,image/gif" (change)="selectCover($event)" required />
+    </label>
+    @for (track of tracks; track track; let i = $index) {
+      <fieldset class="track-fields">
+        <legend>Brano {{ i + 1 }}</legend>
+        <label>Titolo
+          <input class="input" type="text" [name]="'trackName' + i" [(ngModel)]="track.name" required />
+        </label>
+        <label>Genere
+          <select class="input" [name]="'genre' + i" [(ngModel)]="track.genreId" required>
+            <option [ngValue]="null">Seleziona un genere</option>
+            @for (genre of genres(); track genre.id) {
+              <option [ngValue]="genre.id">{{ genre.name }}</option>
+            }
+          </select>
+        </label>
+        <label>File MP3
+          <input class="input" type="file" accept=".mp3,audio/mpeg" (change)="selectTrackFile($event, track, 'audio')" required />
+        </label>
+        <label>Immagine del brano (PNG, JPEG o GIF)
+          <input class="input" type="file" accept="image/png,image/jpeg,image/gif" (change)="selectTrackFile($event, track, 'image')" required />
+        </label>
+        @if (tracks.length > 1) {
+          <button class="btn btn-outline" type="button" (click)="removeTrack(i)">Rimuovi brano</button>
+        }
+      </fieldset>
+    }
+    <button class="btn btn-outline" type="button" (click)="addTrack()">Aggiungi brano</button>
+    <button class="btn" type="submit" [disabled]="saving() || !genres().length">
+      {{ saving() ? 'Pubblicazione in corso...' : 'Pubblica album' }}
+    </button>
+  </form>
+</section>

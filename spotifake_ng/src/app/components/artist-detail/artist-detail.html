@@ -1,0 +1,31 @@
+@if (artist(); as a) {
+  <div class="artist-layout">
+    <aside class="artist-side">
+      <img class="artist-pfp" [src]="pfpSrc(a.pfpUrl)" [alt]="a.username" />
+      <span class="muted">Artista</span>
+      <h1>{{ a.username }}</h1>
+    </aside>
+
+    <section class="artist-albums">
+      <h2>Album</h2>
+      @if (error()) {
+        <p class="alert" role="alert">{{ error() }}</p>
+      }
+      <div class="grid">
+        @for (album of albums(); track album.id) {
+          <article class="card card-link">
+            <img class="cover" [src]="coverSrc(album.imageUrl, album.name)" [alt]="'Copertina di ' + album.name" />
+            <a class="card-main" [routerLink]="['/album', album.id]"><strong>{{ album.name }}</strong></a>
+            @if (canDelete()) {
+              <button type="button" class="btn btn-danger" (click)="deleteAlbum(album)">Elimina</button>
+            }
+          </article>
+        } @empty {
+          <p class="muted">Nessun album</p>
+        }
+      </div>
+    </section>
+  </div>
+} @else if (!loading()) {
+  <p class="muted">Artista non trovato</p>
+}

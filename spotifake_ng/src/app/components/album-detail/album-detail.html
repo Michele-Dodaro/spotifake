@@ -1,0 +1,64 @@
+@if (loading()) {
+  <p class="muted">Caricamento…</p>
+} @else if (!album()) {
+  <p class="alert" role="alert">Album non trovato.</p>
+  <a routerLink="/home">← Torna alla Home</a>
+} @else {
+  @let a = album()!;
+  <section class="album-hero">
+    <img class="album-hero-cover" [src]="coverSrc(a.imageUrl, a.name)" [alt]="'Copertina di ' + a.name" />
+    <div class="album-hero-info">
+      <span class="eyebrow">Album</span>
+      <h1>{{ a.name }}</h1>
+      @if (genres().length) {
+        <p class="album-genres">
+          @for (g of genres(); track g) {
+            <span class="badge">{{ g }}</span>
+          }
+        </p>
+      }
+      <ul class="album-stats">
+        <li><strong>{{ a.person?.username }}</strong></li>
+        <li><strong>{{ songs().length }}</strong> {{ songs().length === 1 ? 'brano' : 'brani' }}</li>
+        <li><strong>{{ totalDuration() }}</strong> durata</li>
+      </ul>
+      <div class="detail-actions">
+        <button class="btn" type="button" (click)="playAll()" [disabled]="!songs().length">▶ Riproduci</button>
+        <button class="btn btn-outline" type="button" (click)="shuffle()" [disabled]="!songs().length">⤮ Casuale</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="album-table">
+    <div class="album-row album-row-head">
+      <span>N.</span><span>Titolo</span><span>Album</span><span>Durata</span><span class="album-col-action">Azioni</span>
+    </div>
+    @for (song of songs(); track song.id; let i = $index) {
+      <div class="album-row" [class.current]="player.current()?.id === song.id">
+        <span class="album-num">
+          <span class="num">{{ i + 1 | number: '2.0-0' }}</span>
+          <button class="icon-btn play" type="button" (click)="player.play(song, songs())"
+                  [attr.aria-label]="player.current()?.id === song.id && player.playing() ? 'Pausa' : 'Riproduci'">
+            {{ player.current()?.id === song.id && player.playing() ? '⏸' : '▶' }}
+          </button>
+        </span>
+        <span class="album-title">
+          <img class="track-cover" [src]="coverSrc(song.imageUrl ?? a.imageUrl, a.name)" [alt]="'Copertina di ' + song.name" />
+          <span class="track-title">
+            <a [routerLink]="['/song', song.id]"><strong>{{ song.name }}</strong></a>
+            <span class="muted">{{ a.person?.username }}</span>
+          </span>
+        </span>
+        <span class="muted">{{ a.name }}</span>
+        <span class="muted">{{ formatDuration(song.duration) }}</span>
+        <span class="album-col-action">
+          <button class="icon-btn" [class.liked]="likes.isLiked(song)" type="button" (click)="likes.toggle(song)" aria-label="Mi piace">
+            {{ likes.isLiked(song) ? '♥' : '♡' }}
+          </button>
+        </span>
+      </div>
+    } @empty {
+      <p class="muted album-empty">Nessun brano in questo album</p>
+    }
+  </section>
+}

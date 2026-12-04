@@ -26,11 +26,11 @@ export class AlbumService {
     return this.http.get<Album[]>(`${this.apiUrl}/genre/${genreId}`);
   }
 
-  createAlbum(album: Album): Observable<Album> {
-    return this.http.post<Album>(`${this.apiUrl}/new`, album);
+  createAlbum(form: FormData): Observable<Album> {
+    return this.http.post<Album>(`${this.apiUrl}/new`, form);
   }
 
-  deleteAlbum(name: string): Observable<void> {
-    return this.http.delete<void>(`${this.apiUrl}/${name}`);
+  deleteAlbum(id: number, password: string): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/${id}`, { body: { password } });
   }
 }

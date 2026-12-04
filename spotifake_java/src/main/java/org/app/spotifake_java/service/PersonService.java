@@ -43,7 +43,7 @@ public class PersonService {
         person.setId(null);
         person.setPassword(passwordEncoder.encode(person.getPassword()));
         person.setRole(Role.USER);
-        person.setTime(LocalTime.now().withNano(0));
+        person.setTime(LocalTime.MIDNIGHT);
         person.setPfpUrl(pfpUrl != null ? pfpUrl : DEFAULT_PFP);
         return personRepository.save(person);
     }
@@ -61,6 +61,16 @@ public class PersonService {
     public boolean changePassword(String username, String oldPassword, String newPassword) {
         Person person = personRepository.findByUsername(username);
         if (person == null || !passwordEncoder.matches(oldPassword, person.getPassword())) {
+            return false;
+        }
+        person.setPassword(passwordEncoder.encode(newPassword));
+        return true;
+    }
+
+    @Transactional
+    public boolean resetPassword(String username, String newPassword) {
+        Person person = personRepository.findByUsername(username);
+        if (person == null) {
             return false;
         }
         person.setPassword(passwordEncoder.encode(newPassword));
@@ -113,6 +123,36 @@ public class PersonService {
     }
 
     @Transactional
+    public Person updateProfile(String username, String newUsername, String pfpUrl) {
+        Person person = personRepository.findByUsername(username);
+        if (person == null) {
+            return null;
+        }
+        if (newUsername != null && !newUsername.equals(person.getUsername())) {
+            if (personRepository.findByUsername(newUsername) != null) {
+                throw new IllegalStateException("username taken");
+            }
+            person.setUsername(newUsername);
+        }
+        if (pfpUrl != null) {
+            person.setPfpUrl(pfpUrl);
+        }
+        return personRepository.saveAndFlush(person);
+    }
+
+    @Transactional
+    public Person addListeningTime(String username, long seconds) {
+        Person person = personRepository.findByUsername(username);
+        if (person == null) {
+            return null;
+        }
+        // La colonna TIME arriva al massimo a 23:59:59
+        long total = Math.min(LocalTime.MAX.toSecondOfDay(),
+                (person.getTime() == null ? 0 : person.getTime().toSecondOfDay()) + seconds);
+        person.setTime(LocalTime.ofSecondOfDay(total));
+        return person;
+    }
+    @Transactional
     public boolean deleteAccount(String username, String password) {
         Person person = personRepository.findByUsername(username);
         if (person == null || !passwordEncoder.matches(password, person.getPassword())) {
@@ -123,3 +163,4 @@ public class PersonService {
         return true;
     }
 }
+

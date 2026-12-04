@@ -8,21 +8,34 @@ import { Song } from '../models/song.model';
 })
 export class SongService {
   private http = inject(HttpClient);
-  private apiUrl = 'http://localhost:8080/api/songs';
+  private apiUrl = '/api/songs';
 
-  getStreamUrl(id: string): string {
+  getAllSongs(): Observable<Song[]> {
+    return this.http.get<Song[]>(this.apiUrl);
+  }
+
+  getStreamUrl(id: number): string {
     return `${this.apiUrl}/${id}/stream`;
   }
 
-  createSong(song: Song, file: File): Observable<Song> {
+  like(id: number): Observable<void> {
+    return this.http.post<void>(`${this.apiUrl}/${id}/like`, null);
+  }
+
+  unlike(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/${id}/like`);
+  }
+
+  createSong(song: Song, file: File, image: File): Observable<Song> {
     const formData = new FormData();
     formData.append('song', new Blob([JSON.stringify(song)], { type: 'application/json' }));
     formData.append('file', file);
+    formData.append('image', image);
 
     return this.http.post<Song>(`${this.apiUrl}/new`, formData);
   }
 
-  deleteSong(id: string): Observable<void> {
+  deleteSong(id: number): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/${id}/stream`);
   }
 }

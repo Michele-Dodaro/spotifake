@@ -14,6 +14,8 @@ public class WebConfig implements WebMvcConfigurer {
                 .addResourceLocations("file:uploads/songs/");
         registry.addResourceHandler("/pfp/**")
                 .addResourceLocations("file:uploads/pfp/");
+        registry.addResourceHandler("/uploaded-images/**")
+                .addResourceLocations("file:uploads/images/");
     }
 
     @Override

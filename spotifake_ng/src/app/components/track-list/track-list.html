@@ -1,0 +1,31 @@
+<ol class="tracks">
+  @for (song of songs(); track song.id; let i = $index) {
+    <li [class.current]="player.current()?.id === song.id">
+      <button class="icon-btn play" type="button" (click)="player.play(song, songs())"
+              [attr.aria-label]="player.current()?.id === song.id && player.playing() ? 'Pausa' : 'Riproduci'">
+        {{ player.current()?.id === song.id && player.playing() ? '⏸' : '▶' }}
+      </button>
+      <img
+        class="track-cover"
+        [src]="coverSrc(song.imageUrl ?? song.album?.imageUrl, song.album?.name ?? song.name)"
+        [alt]="'Copertina di ' + (song.album?.name ?? song.name)"
+      />
+      @if (showIndex()) {
+        <span class="track-index muted">{{ i + 1 }}</span>
+      }
+      <div class="track-title">
+        <a [routerLink]="['/song', song.id]"><strong>{{ song.name }}</strong></a>
+        <span class="muted">{{ song.album?.person?.username }}@if (song.album?.name) { · <a [routerLink]="['/album', song.album?.id]">{{ song.album?.name }}</a> }</span>
+      </div>
+      @if (song.genre?.name) {
+        <span class="badge">{{ song.genre?.name }}</span>
+      }
+      <button class="icon-btn" [class.liked]="likes.isLiked(song)" type="button" (click)="likes.toggle(song)" aria-label="Mi piace">
+        {{ likes.isLiked(song) ? '♥' : '♡' }}
+      </button>
+      <span class="muted track-time">{{ formatDuration(song.duration) }}</span>
+    </li>
+  } @empty {
+    <li class="empty">{{ emptyText() }}</li>
+  }
+</ol>

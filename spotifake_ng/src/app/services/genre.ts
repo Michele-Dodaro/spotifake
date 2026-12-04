@@ -8,7 +8,7 @@ import { Genre } from '../models/genre.model';
 })
 export class GenreService {
   private http = inject(HttpClient);
-  private apiUrl = 'http://localhost:8080/api/genres';
+  private apiUrl = '/api/genres';
 
   getAllGenres(): Observable<Genre[]> {
     return this.http.get<Genre[]>(this.apiUrl);
@@ -18,7 +18,7 @@ export class GenreService {
     return this.http.post<Genre>(`${this.apiUrl}/new`, genre);
   }
 
-  deleteGenre(name: string): Observable<void> {
-    return this.http.delete<void>(`${this.apiUrl}/${name}`);
+  deleteGenre(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/${id}`);
   }
 }

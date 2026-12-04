@@ -1,0 +1,130 @@
+<div class="page-head">
+  <h1>Profilo</h1>
+</div>
+
+<div class="profile-layout" [class.two-col]="auth.user()?.role !== Role.USER">
+<div class="profile-main">
+<section class="panel profile-head">
+  <img class="avatar" [src]="pfpPreview() ?? pfpSrc(auth.user()?.pfpUrl)" alt="Immagine profilo" />
+  <div>
+    <h2>{{ auth.user()?.username }}</h2>
+    <span class="badge">{{ auth.user()?.role }}</span>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Tempo di ascolto</h2>
+  <p class="listening">{{ formatListening(timeToSeconds(auth.user()?.time) + playerPending()) }}</p>
+</section>
+
+<section class="panel">
+  <h2>Personalizza account</h2>
+  <form class="form" [formGroup]="profileForm" (ngSubmit)="saveProfile()">
+    @if (profileMessage(); as msg) {
+      <p [class]="msg.ok ? 'success' : 'alert'" role="alert">{{ msg.text }}</p>
+    }
+    <label>Nickname
+      <input class="input" type="text" formControlName="username" maxlength="30" autocomplete="off" />
+      @if (profileForm.controls.username.touched && profileForm.controls.username.invalid) {
+        <span class="field-error">Nickname obbligatorio (max 30 caratteri)</span>
+      }
+    </label>
+    <label>Immagine profilo
+      <input class="input" type="file" accept="image/png,image/jpeg,image/webp,image/gif" (change)="onPfpChange($event)" />
+    </label>
+    <button class="btn" type="submit" [disabled]="saving()">{{ saving() ? 'Salvataggio...' : 'Salva modifiche' }}</button>
+  </form>
+</section>
+
+@if (auth.user()?.role === Role.USER) {
+  <section class="panel">
+    <h2>Diventa artista</h2>
+    <p class="muted">Pubblica i tuoi album e brani su Vibe per soli {{ price }} € una tantum. Il pagamento è simulato.</p>
+
+    <form class="form" [formGroup]="paymentForm" (ngSubmit)="pay()">
+      @if (paymentMessage()) {
+        <p class="alert" role="alert">{{ paymentMessage() }}</p>
+      }
+      <label>Intestatario
+        <input class="input" type="text" formControlName="holder" autocomplete="off" />
+      </label>
+      <label>Numero carta
+        <input class="input" type="text" formControlName="card" placeholder="1234 5678 9012 3456" autocomplete="off" />
+        @if (paymentForm.controls.card.touched && paymentForm.controls.card.invalid) {
+          <span class="field-error">Inserisci 16 cifre</span>
+        }
+      </label>
+      <div class="row">
+        <label>Scadenza
+          <input class="input" type="text" formControlName="expiry" placeholder="MM/AA" autocomplete="off" />
+          @if (paymentForm.controls.expiry.touched && paymentForm.controls.expiry.invalid) {
+            <span class="field-error">Formato MM/AA</span>
+          }
+        </label>
+        <label>CVC
+          <input class="input" type="password" formControlName="cvc" maxlength="3" autocomplete="off" />
+          @if (paymentForm.controls.cvc.touched && paymentForm.controls.cvc.invalid) {
+            <span class="field-error">3 cifre</span>
+          }
+        </label>
+      </div>
+      <button class="btn" type="submit" [disabled]="paying()">
+        {{ paying() ? 'Pagamento in corso...' : 'Paga ' + price + ' €' }}
+      </button>
+    </form>
+  </section>
+}
+
+<section class="panel">
+  <h2>Cambia password</h2>
+  <form class="form" [formGroup]="passwordForm" (ngSubmit)="changePassword()">
+    @if (passwordMessage(); as msg) {
+      <p [class]="msg.ok ? 'success' : 'alert'" role="alert">{{ msg.text }}</p>
+    }
+    <label>Password attuale
+      <input class="input" type="password" formControlName="oldPassword" autocomplete="current-password" />
+    </label>
+    <label>Nuova password
+      <input class="input" type="password" formControlName="newPassword" autocomplete="new-password" />
+      @if (passwordForm.controls.newPassword.touched && passwordForm.controls.newPassword.invalid) {
+        <span class="field-error">Almeno 4 caratteri</span>
+      }
+    </label>
+    <button class="btn" type="submit">Aggiorna password</button>
+  </form>
+</section>
+
+<section class="panel danger">
+  <h2>Elimina account</h2>
+  <p class="muted">L'operazione è irreversibile. Conferma con la tua password.</p>
+  <form class="form" [formGroup]="deleteForm" (ngSubmit)="deleteAccount()">
+    @if (deleteMessage()) {
+      <p class="alert" role="alert">{{ deleteMessage() }}</p>
+    }
+    <label>Password
+      <input class="input" type="password" formControlName="password" autocomplete="current-password" />
+    </label>
+    <button class="btn btn-danger" type="submit">Elimina il mio account</button>
+  </form>
+</section>
+</div>
+@if (auth.user()?.role !== Role.USER) {
+  <section class="panel profile-albums">
+    <h2>I miei album</h2>
+    @if (albumsError()) {
+      <p class="alert" role="alert">{{ albumsError() }}</p>
+    }
+    <div class="grid">
+      @for (album of myAlbums(); track album.id) {
+        <article class="card">
+          <img class="cover" [src]="coverSrc(album.imageUrl, album.name)" [alt]="'Copertina di ' + album.name" />
+          <div class="card-main"><strong>{{ album.name }}</strong></div>
+          <button type="button" class="btn btn-danger" (click)="deleteAlbum(album)">Elimina</button>
+        </article>
+      } @empty {
+        <p class="muted">Non hai ancora pubblicato album.</p>
+      }
+    </div>
+  </section>
+}
+</div>

@@ -31,9 +31,9 @@ public class GenreController {
     }
 
     @PreAuthorize("hasRole('ADMIN')")
-    @DeleteMapping("/{name}")
-    public ResponseEntity<Void> deleteGenre(@PathVariable String name) {
-        genreService.deleteByName(name);
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteGenre(@PathVariable Long id) {
+        genreService.deleteById(id);
         return ResponseEntity.noContent().build();
     }
 }
